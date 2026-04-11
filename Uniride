@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UniRide Student Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#1A7F5A;--gl:#22A374;--gd:#0F5240;--mint:#34D399;
+  --night:#0D1B12;--can:#1F3828;--sage:#A8C4B8;
+  --w:#fff;--amber:#FBBF24;--red:#F87171;
+  --bl:#1B6FD8;--bll:#4A9EF5;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--night);
+  min-height:100vh;
+  color:var(--w);
+  overflow-x:hidden;
+}
+
+/* ── BG ── */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(26,127,90,.04) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(26,127,90,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.bg-glow{
+  position:fixed;top:-200px;left:50%;transform:translateX(-50%);
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(26,127,90,.15),transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── WRAP ── */
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 20px 80px}
+
+/* ── HERO ── */
+.hero{
+  text-align:center;padding:60px 0 40px;
+  animation:fadeUp .8s ease both;
+}
+.logo-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(26,127,90,.15);border:1px solid rgba(34,163,116,.3);
+  border-radius:30px;padding:6px 16px;margin-bottom:24px;
+  font-size:13px;font-weight:600;color:var(--mint);letter-spacing:.5px;
+}
+.hero h1{
+  font-family:'Fraunces',serif;font-size:clamp(36px,6vw,52px);
+  font-weight:900;line-height:1.05;letter-spacing:-1.5px;margin-bottom:16px;
+}
+.hero h1 span{color:var(--mint)}
+.hero p{font-size:15px;color:var(--sage);line-height:1.7;max-width:480px;margin:0 auto 32px}
+.hero-meta{
+  display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:8px;
+}
+.meta-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--sage);font-weight:500;
+}
+.meta-pill span{color:var(--mint);font-weight:700}
+
+/* ── PROGRESS ── */
+.progress-bar{
+  background:rgba(168,196,184,.1);border-radius:4px;height:4px;
+  margin-bottom:40px;overflow:hidden;position:sticky;top:0;z-index:100;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--g),var(--mint));
+  border-radius:4px;transition:width .4s ease;width:0%;
+}
+
+/* ── SECTION ── */
+.section{
+  background:var(--can);border-radius:20px;padding:28px;
+  border:1px solid rgba(168,196,184,.1);margin-bottom:16px;
+  animation:fadeUp .6s ease both;
+}
+.section-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:24px;
+  padding-bottom:16px;border-bottom:1px solid rgba(168,196,184,.08);
+}
+.sec-badge{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;background:rgba(26,127,90,.15);
+}
+.sec-title{font-weight:700;font-size:14px;color:var(--w);letter-spacing:.3px}
+.sec-sub{font-size:12px;color:var(--sage);margin-top:2px}
+
+/* ── QUESTION ── */
+.q{margin-bottom:22px}
+.q:last-child{margin-bottom:0}
+.q-label{
+  font-size:14px;font-weight:600;color:var(--w);
+  margin-bottom:10px;line-height:1.5;display:flex;gap:8px;
+}
+.q-num{
+  color:var(--mint);font-family:'Fraunces',serif;
+  font-size:16px;font-weight:700;flex-shrink:0;
+}
+.q-text{flex:1}
+.q-req{color:var(--amber);font-size:12px;margin-left:4px}
+
+/* ── OPTIONS ── */
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.04);border:1.5px solid rgba(168,196,184,.1);
+  border-radius:12px;padding:12px 14px;cursor:pointer;
+  transition:all .18s;user-select:none;
+}
+.opt:hover{background:rgba(26,127,90,.1);border-color:rgba(34,163,116,.3)}
+.opt.sel{background:rgba(26,127,90,.18);border-color:var(--gl);box-shadow:0 0 0 1px rgba(34,163,116,.2)}
+.opt.sel .opt-radio{background:var(--gl);border-color:var(--gl)}
+.opt.sel .opt-radio::after{opacity:1}
+.opt.sel .opt-label{color:var(--w);font-weight:600}
+.opt-radio{
+  width:18px;height:18px;border-radius:50%;
+  border:2px solid rgba(168,196,184,.3);flex-shrink:0;
+  position:relative;transition:all .18s;background:transparent;
+}
+.opt-radio::after{
+  content:'';position:absolute;inset:3px;border-radius:50%;
+  background:var(--w);opacity:0;transition:opacity .18s;
+}
+.opt-check{
+  width:18px;height:18px;border-radius:5px;
+  border:2px solid rgba(168,196,184,.3);flex-shrink:0;
+  position:relative;transition:all .18s;background:transparent;
+}
+.opt.sel .opt-check{background:var(--gl);border-color:var(--gl)}
+.opt.sel .opt-check::after{opacity:1}
+.opt-check::after{
+  content:'✓';position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-size:11px;color:var(--w);font-weight:700;
+  opacity:0;transition:opacity .18s;
+}
+.opt-label{font-size:13px;color:var(--sage);transition:color .18s;flex:1}
+
+/* ── TEXT INPUT ── */
+.txt-input,.txt-area{
+  width:100%;padding:12px 14px;border-radius:12px;
+  border:1.5px solid rgba(168,196,184,.15);
+  background:rgba(255,255,255,.04);color:var(--w);
+  font-size:14px;font-family:'DM Sans',sans-serif;outline:none;
+  transition:border-color .18s;
+}
+.txt-input:focus,.txt-area:focus{border-color:var(--gl)}
+.txt-input::placeholder,.txt-area::placeholder{color:rgba(168,196,184,.4)}
+.txt-area{resize:vertical;min-height:90px}
+
+/* ── SCALE ── */
+.scale-wrap{display:flex;gap:8px;align-items:center;margin-top:4px}
+.scale-num{
+  flex:1;aspect-ratio:1;border-radius:10px;
+  border:1.5px solid rgba(168,196,184,.12);
+  background:rgba(255,255,255,.03);display:flex;align-items:center;
+  justify-content:center;font-size:15px;font-weight:600;color:var(--sage);
+  cursor:pointer;transition:all .18s;
+}
+.scale-num:hover{border-color:rgba(34,163,116,.4);background:rgba(26,127,90,.1);color:var(--w)}
+.scale-num.sel{background:var(--gl);border-color:var(--gl);color:var(--w)}
+.scale-labels{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--sage)}
+
+/* ── SUBMIT ── */
+.submit-wrap{
+  background:var(--can);border-radius:20px;padding:28px;
+  border:1px solid rgba(168,196,184,.1);margin-bottom:16px;text-align:center;
+}
+.submit-wrap p{font-size:13px;color:var(--sage);margin-bottom:20px;line-height:1.6}
+.btn-submit{
+  width:100%;max-width:400px;padding:16px 24px;border-radius:15px;
+  border:none;background:var(--gl);color:var(--w);
+  font-size:16px;font-weight:700;font-family:'DM Sans',sans-serif;
+  cursor:pointer;transition:all .2s;letter-spacing:.3px;
+}
+.btn-submit:hover{background:var(--g);transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,127,90,.35)}
+.btn-submit:active{transform:translateY(0)}
+.btn-submit:disabled{background:#374151;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ── SUCCESS ── */
+.success{
+  display:none;text-align:center;padding:60px 24px;
+  animation:fadeUp .6s ease both;
+}
+.success.show{display:block}
+.success-icon{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(52,211,153,.12);border:2px solid rgba(52,211,153,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;margin:0 auto 20px;
+}
+.success h2{
+  font-family:'Fraunces',serif;font-size:32px;font-weight:700;
+  margin-bottom:12px;color:var(--w);
+}
+.success p{font-size:14px;color:var(--sage);line-height:1.7;max-width:400px;margin:0 auto 28px}
+.responses-count{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(26,127,90,.12);border:1px solid rgba(34,163,116,.25);
+  border-radius:20px;padding:8px 18px;font-size:13px;color:var(--mint);font-weight:600;
+}
+
+/* ── SURVEY FORM ── */
+.survey-form{transition:opacity .3s}
+.survey-form.hidden{opacity:0;pointer-events:none}
+
+/* ── STICKY FOOTER ── */
+.sticky-footer{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(13,27,18,.95);backdrop-filter:blur(20px);
+  border-top:1px solid rgba(168,196,184,.08);
+  padding:12px 20px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;
+}
+.footer-progress{font-size:12px;color:var(--sage)}
+.footer-progress span{color:var(--mint);font-weight:700}
+.btn-next{
+  padding:10px 24px;border-radius:12px;border:none;
+  background:var(--gl);color:var(--w);font-size:14px;font-weight:600;
+  font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .18s;
+}
+.btn-next:hover{background:var(--g)}
+
+/* ── ANIMS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:480px){
+  .wrap{padding:0 14px 100px}
+  .section{padding:20px 16px}
+  .hero h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="logo-pill">🚌 UniRide</div>
+    <h1>Help Us Build<br><span>Better Student Travel</span></h1>
+    <p>We're building a transport platform made for Nigerian university students. 3 minutes of your time shapes what we build. Your answers are anonymous.</p>
+    <div class="hero-meta">
+      <div class="meta-pill">⏱ <span>3 min</span> to complete</div>
+      <div class="meta-pill">🔒 <span>Anonymous</span></div>
+      <div class="meta-pill">📋 <span>21</span> questions</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- FORM -->
+  <div class="survey-form" id="surveyForm">
+
+    <!-- A: TRAVEL BEHAVIOUR -->
+    <div class="section" style="animation-delay:.1s">
+      <div class="section-header">
+        <div class="sec-badge">🎓</div>
+        <div>
+          <div class="sec-title">Section A — Travel Behaviour</div>
+          <div class="sec-sub">Tell us about how you currently travel</div>
+        </div>
+      </div>
+
+      <!-- Q1 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">1</span><span class="q-text">Which university do you attend? <span class="q-req">*</span></span></div>
+        <input class="txt-input" type="text" placeholder="e.g. Crawford University, Igbesa" id="q1" oninput="updateProgress()"/>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">2</span><span class="q-text">How many times per semester do you travel between campus and home? <span class="q-req">*</span></span></div>
+        <div class="options" data-q="q2" data-type="radio">
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Once</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Twice</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Three times or more</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">I rarely travel home during semester</div></div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">3</span><span class="q-text">What is your most common home destination when leaving campus? <span class="q-req">*</span></span></div>
+        <input class="txt-input" type="text" placeholder="e.g. Ojota, Lagos  /  Abeokuta  /  Ibadan" id="q3" oninput="updateProgress()"/>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">4</span><span class="q-text">How do you currently arrange your transport home? <span class="q-req">*</span></span></div>
+        <div class="options" data-q="q4" data-type="radio">
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">I find a commercial bus at the motor park</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">I share a ride with a friend who has a car</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">I book through a transport company (GIGM, ABC, etc.)</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">I use Bolt or Uber</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">A family member picks me up</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Other</div></div>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">5</span><span class="q-text">What time do you usually prefer to depart?</span></div>
+        <div class="options" data-q="q5" data-type="radio">
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Early morning (5AM – 8AM)</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Mid-morning (8AM – 11AM)</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Afternoon (12PM – 3PM)</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Evening (3PM – 6PM)</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">No preference</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B: PAIN POINTS -->
+    <div class="section" style="animation-delay:.2s">
+      <div class="section-header">
+        <div class="sec-badge">😤</div>
+        <div>
+          <div class="sec-title">Section B — Pain Points</div>
+          <div class="sec-sub">Tell us what's actually broken</div>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">6</span><span class="q-text">How would you rate your current transport experience leaving campus? <span class="q-req">*</span></span></div>
+        <div class="scale-wrap" data-q="q6">
+          <div class="scale-num" onclick="pickScale(this,'q6')">1</div>
+          <div class="scale-num" onclick="pickScale(this,'q6')">2</div>
+          <div class="scale-num" onclick="pickScale(this,'q6')">3</div>
+          <div class="scale-num" onclick="pickScale(this,'q6')">4</div>
+          <div class="scale-num" onclick="pickScale(this,'q6')">5</div>
+        </div>
+        <div class="scale-labels"><span>Very bad</span><span>Very good</span></div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">7</span><span class="q-text">Which of these have you personally experienced? <em style="color:var(--sage);font-weight:400;font-size:12px">(Select all that apply)</em></span></div>
+        <div class="options" data-q="q7" data-type="checkbox">
+          <div class="opt" onclick="pickCheck(this)"><div class="opt-check"></div><div class="opt-label">Couldn't find a vehicle and waited for hours</div></div>
+          <div class="opt" onclick="pickCheck(this)"><div class="opt-check"></div><div class="opt-label">Overpaid because I was in a hurry</div></div>
+          <div class="opt" onclick="pickCheck(this)"><div class="opt-check"></div><div class="opt-label">Travelled with strangers I wasn't comfortable with</div></div>
+          <div class="opt" onclick="pickCheck(this)"><div class="opt-check"></div><div class="opt-label">No way to track or share my location with family</div></div>
+          <div class="opt" onclick="pickCheck(this)"><div class="opt-check"></div><div class="opt-label">Vehicle broke down or had a safety issue</div></div>
+          <div class="opt" onclick="pickCheck(this)"><div class="opt-check"></div><div class="opt-label">Driver changed the fare after I got in</div></div>
+          <div class="opt" onclick="pickCheck(this)"><div class="opt-check"></div><div class="opt-label">I've had no major problems</div></div>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">8</span><span class="q-text">Has a safety concern ever stopped you from travelling when you needed to? <span class="q-req">*</span></span></div>
+        <div class="options" data-q="q8" data-type="radio">
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Yes, more than once</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Yes, once</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">No, but I've been nervous about it</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">No, never</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C: PRICE -->
+    <div class="section" style="animation-delay:.3s">
+      <div class="section-header">
+        <div class="sec-badge">💰</div>
+        <div>
+          <div class="sec-title">Section C — Price Tolerance</div>
+          <div class="sec-sub">Help us understand what you'd actually pay</div>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">9</span><span class="q-text">What do you currently pay for transport to your most common destination? <span class="q-req">*</span></span></div>
+        <input class="txt-input" type="text" placeholder="e.g. ₦3,500" id="q9" oninput="updateProgress()"/>
+      </div>
+
+      <!-- Q10 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">10</span><span class="q-text">If UniRide guaranteed a verified driver, a confirmed seat, and live tracking shared with family — what would you pay compared to now? <span class="q-req">*</span></span></div>
+        <div class="options" data-q="q10" data-type="radio">
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Same price or less — safety alone isn't worth more to me</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Up to ₦500 more</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Up to ₦1,000 more</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Up to ₦2,000 more</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Price doesn't matter much — safety and reliability are worth it</div></div>
+        </div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q">
+        <div class="q-label"><span class="q-num">11</span><span class="q-text">Would you book in advance if it meant your seat was guaranteed? <span class="q-req">*</span></span></div>
+        <div class="options" data-q="q11" data-type="radio">
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Yes — I'd book days ahead without hesitation</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">Maybe — depends on the price</div></div>
+          <div class="opt" onclick="pick(this)"><div class="opt-radio"></div><div class="opt-label">No — I prefer to decide on the day</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D: GROUP & EXCURSION -->
+    <div class="section" style="animation-delay:.4s">
+      <div class="section-header">
+        <div class="sec-badge">👥</div>
+        <div>
+          <div class="sec-title">Section D — Group & Excursion Travel</div>
+          <div class="sec-sub">How you travel with others</div>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div clas
